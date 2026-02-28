@@ -71,6 +71,10 @@ If a file with the same name already exists, the decrypted file is saved as `fil
 
 This workflow is for **encrypting your own files for personal use** — securing documents on your own machine. Your YubiKey is the only key that can decrypt them.
 
+**Works with:** local drives and directly-attached external drives. Multiple files can be selected and processed in one right-click.
+
+**Does not work with:** NAS drives browsed directly over the network (SMB/NFS/WebDAV). GPG cannot reliably write output back across a network mount. If you use a NAS, the simplest solution is to add a sync folder (e.g. Synology Drive Client) so the files are stored locally — encrypt/decrypt locally, and the sync client handles the rest.
+
 For encrypting files to send to other people, use [Kleopatra](https://apps.kde.org/kleopatra/) which lets you select other people's public keys as recipients.
 
 Claude Sonnet 4.6 with only minor adjustments by Fraser
