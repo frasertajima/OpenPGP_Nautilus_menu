@@ -2,6 +2,10 @@
 
 Right-click encrypt and decrypt files directly in the Nautilus file manager using your YubiKey. No terminal required.
 
+View workflow:
+
+https://youtu.be/Yw19Q51dhPM
+
 ## What This Does
 
 Adds two entries to the Nautilus right-click **Scripts** menu:
