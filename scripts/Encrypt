@@ -1,0 +1,27 @@
+#!/bin/bash
+# Nautilus script: GPG encrypt selected files for self (your own key).
+# Produces a .gpg file beside the original. No YubiKey needed — uses public key only.
+
+done_files=()
+failed_files=()
+
+while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+
+    if gpg --batch --encrypt --default-recipient-self "$file" 2>/tmp/gpg_nautilus_err; then
+        done_files+=("$(basename "$file").gpg")
+    else
+        err=$(tail -1 /tmp/gpg_nautilus_err)
+        failed_files+=("$(basename "$file"): $err")
+    fi
+    rm -f /tmp/gpg_nautilus_err
+
+done <<< "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS"
+
+if [[ ${#done_files[@]} -gt 0 ]]; then
+    notify-send "GPG: Encrypted" "$(printf '%s\n' "${done_files[@]}")" --icon=security-high
+fi
+
+if [[ ${#failed_files[@]} -gt 0 ]]; then
+    notify-send "GPG: Failed" "$(printf '%s\n' "${failed_files[@]}")" --icon=dialog-error --urgency=critical
+fi

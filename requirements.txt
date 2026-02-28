@@ -1,0 +1,18 @@
+# System Requirements
+# No Python packages needed — these are shell scripts.
+# The following system packages must be present:
+
+gnupg2           # The gpg command (GnuPG 2.x)
+pinentry-gnome3  # PIN entry dialog for YubiKey — works natively on Wayland/GNOME
+libnotify        # Desktop notifications via notify-send
+nautilus         # GNOME Files (the file manager these scripts plug into)
+
+# Fedora / RHEL:
+#   sudo dnf install gnupg2 pinentry-gnome3 libnotify nautilus
+
+# Debian / Ubuntu:
+#   sudo apt install gnupg2 pinentry-gnome3 libnotify-bin nautilus
+
+# You also need a YubiKey with an OpenPGP key already provisioned.
+# Your public key must be in your GPG keyring (~/.gnupg/).
+# Setup guide: https://support.yubico.com/hc/en-us/articles/360013790259

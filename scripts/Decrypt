@@ -1,0 +1,50 @@
+#!/bin/bash
+# Nautilus script: GPG decrypt selected files via YubiKey.
+# Strips .gpg/.asc/.pgp extension and saves plaintext beside the original.
+# YubiKey PIN entry handled automatically by pinentry-gnome3.
+
+failed=()
+decrypted=()
+
+while IFS= read -r file; do
+    [[ -z "$file" ]] && continue
+
+    # Determine output filename by stripping known extensions
+    case "$file" in
+        *.gpg) out="${file%.gpg}" ;;
+        *.asc) out="${file%.asc}" ;;
+        *.pgp) out="${file%.pgp}" ;;
+        *)     out="${file}.decrypted" ;;
+    esac
+
+    # Avoid overwriting an existing file — produces file(1).pdf style names
+    if [[ -e "$out" ]]; then
+        if [[ "$out" == *.* ]]; then
+            base="${out%.*}"
+            ext=".${out##*.}"
+        else
+            base="$out"
+            ext=""
+        fi
+        i=1
+        while [[ -e "${base}(${i})${ext}" ]]; do ((i++)); done
+        out="${base}(${i})${ext}"
+    fi
+
+    if gpg --output "$out" --decrypt "$file" 2>/tmp/gpg_nautilus_err; then
+        decrypted+=("$(basename "$out")")
+    else
+        err=$(tail -1 /tmp/gpg_nautilus_err)
+        failed+=("$(basename "$file"): $err")
+    fi
+    rm -f /tmp/gpg_nautilus_err
+
+done <<< "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS"
+
+if [[ ${#decrypted[@]} -gt 0 ]]; then
+    notify-send "GPG: Decrypted" "$(printf '%s\n' "${decrypted[@]}")" --icon=security-high
+fi
+
+if [[ ${#failed[@]} -gt 0 ]]; then
+    notify-send "GPG: Failed" "$(printf '%s\n' "${failed[@]}")" --icon=dialog-error --urgency=critical
+fi
